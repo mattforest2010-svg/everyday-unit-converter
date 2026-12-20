@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Convertisseur du quotidien</title>
+<style>body{margin:0;padding:2rem;background:#e8f1f7;color:#193347;font:1rem system-ui}main{max-width:34rem;margin:auto;background:white;padding:2rem;border-radius:1rem}label{display:block;margin:1rem 0}input,select,button{font:inherit;padding:.65rem;border:1px solid #7991a4;border-radius:.4rem;max-width:100%;box-sizing:border-box}button{background:#175886;color:white;cursor:pointer}output{display:block;margin-top:1rem;font-size:1.5rem;font-weight:700} :focus-visible{outline:3px solid #b05b00;outline-offset:2px}</style></head>
+<body><main><h1>Convertisseur du quotidien</h1><p>Convertis une mesure entre deux unités.</p>
+<label>Catégorie <select id="category"><option value="length">Longueur</option><option value="mass">Masse</option><option value="temp">Température</option></select></label>
+<label>Valeur <input id="value" type="number" step="any" value="1"></label>
+<label>De <select id="from"></select></label><label>Vers <select id="to"></select></label><button id="swap" type="button">Inverser les unités</button><output id="result" aria-live="polite"></output></main>
+<script>
+const units={length:{mm:.001,cm:.01,m:1,km:1000},mass:{g:.001,kg:1,t:1000},temp:{'°C':1,'°F':1,K:1}};
+const el=id=>document.getElementById(id);
+function convert(v,from,to,category){if(category!=='temp')return v*units[category][from]/units[category][to];const c=from==='°F'?(v-32)*5/9:from==='K'?v-273.15:v;return to==='°F'?c*9/5+32:to==='K'?c+273.15:c;}
+function render(){const v=el('value').valueAsNumber;if(!Number.isFinite(v)){el('result').textContent='Saisis une valeur valide.';return;}const result=convert(v,el('from').value,el('to').value,el('category').value);el('result').textContent=new Intl.NumberFormat('fr-FR',{maximumFractionDigits:6}).format(result)+' '+el('to').value;}
+function options(){const names=Object.keys(units[el('category').value]);for(const id of ['from','to']){el(id).replaceChildren(...names.map(n=>new Option(n,n)));}el('to').selectedIndex=1;render();}
+el('category').onchange=options;for(const id of ['value','from','to'])el(id).oninput=render;
+el('swap').onclick=()=>{const old=el('from').value;el('from').value=el('to').value;el('to').value=old;render();};options();
+</script></body></html>
